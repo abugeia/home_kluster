@@ -4,7 +4,7 @@ metadata:
   name: meteo-nc-pe
   namespace: meteo-nc
 spec:
-  # Prévision d'ensemble PE-AROME (API Météo-France, ~750 requêtes cadencées, ~20 min par run).
+  # Prévision d'ensemble PE-AROME (API Météo-France, ~750 requêtes cadencées, 25-60 min par run selon les 429).
   # Runs 06Z/18Z publiés ~7 h après : le 18Z arrive vers 12 h NC, le 06Z pendant la nuit (rattrapé
   # au premier passage du matin, l'API garde 5 jours). Le job ne fait rien si le run est déjà traité.
   schedule: "15 9-23 * * *"
@@ -16,7 +16,9 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 2
-      activeDeadlineSeconds: 3600
+      # 2 h : un run mesuré à ~55 min (29/11), 1 h le faisait tuer et déclenchait l'alerte Job en échec.
+      # Un run interrompu reprend au membre suivant au passage d'après (cache pe_arome.partial).
+      activeDeadlineSeconds: 7200
       ttlSecondsAfterFinished: 86400
       template:
         metadata:
