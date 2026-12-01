@@ -74,7 +74,7 @@ spec:
           # le digest est le seul point fixe possible. Renovate le suit.
           # À noter : 2_1_latest n'étant pas littéralement « latest », Kubernetes
           # applique IfNotPresent par défaut — d'où les 151 j de dérive constatés.
-          image: acekorneya/asa_server:2_1_latest@sha256:1278d8e1c3347f4fe0141ac28f8e471b1aacf22e67f429cc9298dbe32e3f9023
+          image: acekorneya/asa_server:2_1_latest@sha256:546c68b3762bad4e27d36f5a9e15d5529843c50534391a483503a7c2cc234310
           securityContext:
             runAsUser: 7777
             runAsGroup: 7777
