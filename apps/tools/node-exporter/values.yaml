@@ -18,7 +18,8 @@ resources:
     cpu: 100m
     memory: 64Mi
 
-# Désactiver les collecteurs trop lourds ou inutiles
-extraArgs:
-  - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker/.+|var/lib/kubelet/.+)($|/)
-  - --collector.filesystem.fs-types-exclude=^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs)$
+# Pas d'extraArgs : depuis le chart 5.x, les exclusions de filesystems sont dans
+# `defaultArgs` et `extraArgs` est ajouté APRÈS. Redéfinir ici les mêmes flags
+# (--collector.filesystem.mount-points-exclude / fs-types-exclude) les
+# dupliquerait, ce que kingpin refuse : node-exporter partirait en crash-loop.
+# Les défauts du chart couvrent nos anciennes exclusions (+ run/containerd, erofs).
