@@ -34,8 +34,13 @@ ingress:
     # TinyAuth removed - SSO plugin handles authentication
     # traefik.ingress.kubernetes.io/router.middlewares: security-tinyauth-protect@kubernetescrd
     traefik.ingress.kubernetes.io/router.middlewares: tools-sablier-jellyfin@kubernetescrd
+  # j.valab.top : alias plus neutre de jellyfin.valab.top (même service).
   hosts:
     - host: jellyfin.valab.top
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: j.valab.top
       paths:
         - path: /
           pathType: Prefix
@@ -43,6 +48,7 @@ ingress:
     - secretName: jellyfin-tls
       hosts:
         - jellyfin.valab.top
+        - j.valab.top
 
 persistence:
   config:
