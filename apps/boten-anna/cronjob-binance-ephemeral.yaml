@@ -1,0 +1,61 @@
+# Collecte des statistiques futures Binance que l'API ne garde que 30 jours
+# (open interest, ratios long/short, taker, basis — top 20 perpétuels USDT-M, 5 min).
+# Code et image : scaledo/boten_anna, dossier collect/ (issue boten_anna#7).
+# Écrit des fichiers bruts dans le bucket Garage `boten-anna-raw` ; idempotent, et rattrape
+# seul les jours manqués (cluster éteint la nuit, panne) tant qu'ils ont moins de 30 jours.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: binance-ephemeral
+  namespace: boten-anna
+spec:
+  # Le jour UTC se termine à 11:00 heure de Nouméa ; passage à 12:15, cluster allumé.
+  schedule: "15 12 * * *"
+  timeZone: "Pacific/Noumea"
+  startingDeadlineSeconds: 21600
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      # Premier passage ≈ 25 min (29 jours à rattraper, débit limité par Binance) ; ensuite ≈ 1 min.
+      activeDeadlineSeconds: 7200
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app: binance-ephemeral
+        spec:
+          restartPolicy: OnFailure
+          imagePullSecrets:
+            - name: harbor-cicd-secret # répliqué par Reflector (label ns replicate-harbor-cicd)
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+          containers:
+            - name: collect
+              # :latest + Always : chaque exécution crée un pod neuf qui re-pull (cf. meteo-nc).
+              image: harbor.valab.top/prod/boten-anna-collect:latest
+              imagePullPolicy: Always
+              args: ["binance_ephemeral.py"]
+              env:
+                - name: S3_ENDPOINT_URL
+                  value: http://garage.storage.svc.cluster.local:3900
+                - name: S3_BUCKET
+                  value: boten-anna-raw
+              envFrom:
+                - secretRef:
+                    name: boten-anna-raw-s3 # secrets/sealed/boten-anna-raw-s3.yaml (bws HK_BOTEN_ANNA_RAW_S3)
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 256Mi
