@@ -1,0 +1,64 @@
+# Copie vérifiée (SHA256) de l'archive publique Binance data.binance.vision → bucket Garage
+# `boten-anna-raw`, préfixe binance/archive/ (scaledo/boten_anna#8, code : collect/binance_archive.py).
+# Étapes 2 à 5 des findings (~500 Go). Le premier remplissage prend plusieurs jours : le cluster
+# s'éteint la nuit, le job est coupé et le passage du lendemain reprend là où il s'était arrêté
+# (un fichier n'est marqué fait qu'après vérification de son checksum).
+# Une fois l'archive complète, chaque passage ne copie que les nouveaux fichiers (mois / jours publiés).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: binance-archive
+  namespace: boten-anna
+spec:
+  schedule: "30 8 * * *"
+  timeZone: "Pacific/Noumea"
+  startingDeadlineSeconds: 21600
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      # Couvre la plage d'allumage du cluster (08:30 → 23:30).
+      activeDeadlineSeconds: 54000
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app: binance-archive
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: harbor-cicd-secret # répliqué par Reflector (label ns replicate-harbor-cicd)
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+          containers:
+            - name: archive
+              image: harbor.valab.top/prod/boten-anna-collect:latest
+              imagePullPolicy: Always
+              args: ["binance_archive.py"]
+              env:
+                - name: S3_ENDPOINT_URL
+                  value: http://garage.storage.svc.cluster.local:3900
+                - name: S3_BUCKET
+                  value: boten-anna-raw
+                - name: STEPS
+                  value: "2,3,4,5"
+                - name: WORKERS
+                  value: "12"
+              envFrom:
+                - secretRef:
+                    name: boten-anna-raw-s3
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 250m
+                  memory: 512Mi
+                limits:
+                  memory: 1536Mi
