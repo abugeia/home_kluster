@@ -1,3 +1,3 @@
 kustomize:
   images:
-  - harbor.valab.top/prod/boten-anna:main@sha256:46ac1f702dd069604f9b7fedc51f6bf9f42bbed388170570c4f3b33232504f4a
+  - harbor.valab.top/prod/boten-anna:main@sha256:e4a03fa8026b80d2b046ff6659cb610a27c05b3e29b52983eed07111810b668f
