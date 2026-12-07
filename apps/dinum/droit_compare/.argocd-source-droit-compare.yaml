@@ -1,4 +1,4 @@
 kustomize:
   images:
-  - harbor.valab.top/prod/droit-compare:main@sha256:46d51dd38e317f2b9addafa936a5ec8df090351bd454e04d855cf71f13d838a9
-  - harbor.valab.top/prod/droit-compare-ocr:main@sha256:4492a4adcb4204592d3b6e023ef8f74251b72c9c93c12ed7d6f8aa389aff8713
+  - harbor.valab.top/prod/droit-compare:main@sha256:d8423ac95d78492f10e3fe64e67307c75f036d84d8247e059c24f7cb9e10a55f
+  - harbor.valab.top/prod/droit-compare-ocr:main@sha256:57ef4de0050f5c8688963662288e26798ee6c07183f087d42dc8c90107e07d66
