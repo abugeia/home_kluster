@@ -10,3 +10,9 @@ resources:
   - deployment.yaml
   - service.yaml
 
+# smb.conf en ConfigMap : le suffixe de hash relance le pod à chaque changement.
+configMapGenerator:
+  - name: samba-config
+    namespace: storage
+    files:
+      - smb.conf
