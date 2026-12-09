@@ -32,7 +32,7 @@ spec:
         - name: syncthing
           # Tag LinuxServer épinglé : app version + build -ls, suivi par Renovate
           # (versioning regex dédié). Retard constaté avant pin : 9 mois.
-          image: lscr.io/linuxserver/syncthing:v2.1.7-ls238@sha256:91e5a75d719b4f9919fc5332c7350d1477cf07bd62143506cec88694e94fbbc9
+          image: lscr.io/linuxserver/syncthing:v2.2.0-ls240@sha256:5909827c8830dea5fd0b6c7fbed9139861bc9618516e12d7c8270a2c597fdb86
           imagePullPolicy: IfNotPresent
           env:
             # PUID/PGID=0 : Syncthing tourne en root pour pouvoir écrire sur le NFS

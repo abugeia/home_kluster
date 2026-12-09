@@ -63,7 +63,7 @@ spec:
           # Wayland d'ubuntu-kde (kwin sans GPU, crash startwm à la reconnexion),
           # avec chromium. On fige la saveur + le digest courant pour
           # l'immutabilité ; Renovate suit les mises à jour de digest.
-          image: lscr.io/linuxserver/webtop:debian-xfce@sha256:91823985129f7e541b7f797c893542899fd81d322cbdd193da49817f8b67cded
+          image: lscr.io/linuxserver/webtop:debian-xfce@sha256:8672c5d53a7612c1f41eb080bb6354699bcbad175acdab3bf9c2c75feaf5f99a
           imagePullPolicy: IfNotPresent
           tty: true
           stdin: true
