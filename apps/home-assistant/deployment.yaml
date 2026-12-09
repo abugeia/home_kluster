@@ -27,7 +27,7 @@ spec:
         # Prépare /config : fichiers d'include vides + installe l'add-on OIDC
         # (full GitOps, sans HACS). Idempotent + auto-réparateur.
         - name: bootstrap-config
-          image: alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+          image: alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
           env:
             - name: OIDC_VERSION
               value: "v1.1.0" # christiaangoossens/hass-oidc-auth
@@ -63,7 +63,7 @@ spec:
         - name: home-assistant
           # :stable est un tag mutable — invisible pour Renovate et jamais
           # re-pull avec IfNotPresent. Épinglé sur la CalVer publiée.
-          image: ghcr.io/home-assistant/home-assistant:2026.11.3@sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847
+          image: ghcr.io/home-assistant/home-assistant:2026.12.1@sha256:fabc5f84d03dec802ed41cf744f6b66440d5b02a93ab5760d30e6b18d0abd630
           imagePullPolicy: IfNotPresent
           env:
             - name: TZ
