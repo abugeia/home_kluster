@@ -180,4 +180,4 @@ flowchart TD
       crée ses playlists (cochées `Public` pour partage).
 - [ ] Définir la cadence et le mode (manuel vs automatisé) de la **promotion**
       `Musique_sync/` → `Music/`.
-- [ ] *(hors musique, cf. `TODO.md`)* généraliser `Retain` sur `nfs-csi-nvme`.
+- [ ] *(hors musique, cf. todo homelab, tâche `nfs-nvme-reclaim-retain`)* généraliser `Retain` sur `nfs-csi-nvme`.
