@@ -1,15 +1,30 @@
-# Open WebUI — frontend LLM pointant l'Ollama de la VM ai-gaming (810→815).
+# Open WebUI — frontend LLM pointant llama-swap sur la VM ai-gaming (815).
 # Doc chart : https://github.com/open-webui/helm-charts
+#
+# ⚠️ Connexions = PersistentConfig : ces valeurs n'amorcent la base qu'au tout
+# premier démarrage. Sur l'instance existante, la valeur active est dans
+# webui.db : la changer aussi dans Admin → Paramètres → Connexions (et Audio
+# pour le STT).
 
-# Pas de sous-chart Ollama : on consomme l'Ollama externe de la VM
-# ai-gaming (10.0.0.15:11434), qui a le GPU (RTX 5070 Ti) en passthrough.
+# Pas de sous-chart Ollama. L'Ollama GPU de la VM ai-gaming a été retiré le
+# 15/12/2026 (infra_proxmox, rôle vm_ai_gaming) : gpt-oss-20b est désormais
+# servi par llama.cpp derrière llama-swap (cf. openaiBaseApiUrls).
 ollama:
   enabled: false
 ollamaUrls:
-  - http://10.0.0.15:11434
   # Ollama CPU dans le cluster : sert le task model (génération de requête,
-  # titres, tags) sur CPU → 0 VRAM, n'éjecte pas gpt-oss du GPU.
+  # titres, tags) sur CPU → 0 VRAM, n'éjecte pas le LLM du GPU.
   - http://ollama-cpu:11434
+
+# llama-swap de la VM ai-gaming : API OpenAI unique devant llama.cpp
+# (gpt-oss-20b, Qwen3.8 27B), Strata (qwen4-35b, Qwen4-35B-A3B 512k) et le STT
+# Whisper (/v1/audio/transcriptions). Pas de clé : joignable du LAN seulement.
+# La clé ci-dessous n'est qu'un remplissage exigé par le chart (une par URL).
+enableOpenaiApi: true
+openaiBaseApiUrls:
+  - http://10.0.0.15:8080/v1
+openaiApiKeys:
+  - "none"
 
 # Labels Sablier sur le StatefulSet (scale-to-zero). searxng et playwright
 # portent le même groupe et se réveillent avec lui.
@@ -116,9 +131,12 @@ extraEnvVars:
   # garde que les passages pertinents (évite de saturer le contexte). RAM OK (2Gi).
   - name: BYPASS_WEB_SEARCH_EMBEDDING_AND_RETRIEVAL
     value: "false"
-  # Modèle proposé par défaut dans l'UI.
+  # Modèle proposé par défaut dans l'UI : Qwen4-35B-A3B sous Strata (512k,
+  # 20/20 en tool-calling au banc du 14-15/12 → candidat au mode agentic,
+  # cf. apps/ai/TODO.md). gpt-oss-20b reste disponible (llama.cpp).
+  # ⚠️ PersistentConfig (ui.default_models) : à changer aussi dans l'UI.
   - name: DEFAULT_MODELS
-    value: "gpt-oss:20b"
+    value: "qwen4-35b"
 
 # CLIENT_ID/SECRET OAuth injectés depuis le sealed-secret.
 extraEnvFrom:
