@@ -22,7 +22,7 @@ commonLabels:
 image:
   registry: docker.io
   repository: dpage/pgadmin4
-  tag: "9.19"
+  tag: "9.20"
   pullPolicy: IfNotPresent
 
 # Default credentials (admin initial)
