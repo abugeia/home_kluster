@@ -28,7 +28,7 @@ spec:
         # croit qu'une instance tourne déjà et s'auto-termine en boucle. On nettoie
         # au démarrage pour casser ce cercle vicieux.
         - name: clean-lockfile
-          image: busybox:1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+          image: busybox:1.38.0@sha256:2d0d9169fc0a3269ef05f24de738404f8dea709fa115a63d6c24190d6a452082
           imagePullPolicy: IfNotPresent
           command:
             ["sh", "-c", "rm -fv /config/qBittorrent/lockfile /config/qBittorrent/ipc-socket || true"]
@@ -39,7 +39,7 @@ spec:
         - name: qbittorrent
           # Tag LinuxServer épinglé : <qbittorrent>_v<libtorrent>-ls<build>.
           # Seuls qbittorrent et le build -ls sont comparés par Renovate.
-          image: lscr.io/linuxserver/qbittorrent:5.3.1_v2.1.3-ls492@sha256:d8a89f6696f87d5c8490cdea6c18ce997841dd86444920c17989eb4faddd345a
+          image: lscr.io/linuxserver/qbittorrent:5.3.1_v2.1.3-ls494@sha256:28815c59056685ecaa8a5daa56c632912093f834268f29763bb51c48600167fc
           imagePullPolicy: IfNotPresent
           env:
             - name: PUID

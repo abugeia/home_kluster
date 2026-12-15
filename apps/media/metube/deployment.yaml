@@ -25,7 +25,7 @@ spec:
             value: "1" # Fix potential DNS resolution issues with external domains (avoiding search domain overhead)
       initContainers:
         - name: create-dirs
-          image: busybox@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+          image: busybox@sha256:2d0d9169fc0a3269ef05f24de738404f8dea709fa115a63d6c24190d6a452082
           command: ['sh', '-c', 'mkdir -p /mnt/video/Download /mnt/data/Musique_sync']
           volumeMounts:
             - name: video-vol
@@ -37,7 +37,7 @@ spec:
           # Tag CalVer épinglé pour que Renovate puisse suivre les mises à jour
           # (avec :latest il n'y a pas de version à comparer, donc aucune PR).
           # Chaque release embarque une build récente de yt-dlp — ne pas laisser dormir.
-          image: ghcr.io/alexta69/metube:2026.12.08@sha256:7d9fb5ca18753f59b9f1f932f1a4316b102193ae3dadf35e2bcb7b06467a1182
+          image: ghcr.io/alexta69/metube:2026.12.14@sha256:cc363cb533d73651ccccd03f80dda4458226ae4708eef6bb9e663cbb6c2dfe8e
           imagePullPolicy: IfNotPresent
           env:
             # UID/GID=0 : MeTube écrit en root sur le NFS (arborescence
