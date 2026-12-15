@@ -16,3 +16,25 @@ spec:
       name: http
   selector:
     app: parakeet
+---
+# Exposition sur le tailnet via l'opérateur Tailscale (même schéma que
+# tools/kms-ts) : le pool MetalLB est volontairement exclu des routes de
+# sous-réseau annoncées (docs/tailscale-acces-lan.md côté infra_proxmox), un
+# poste hors LAN joint donc Parakeet par ce nœud dédié :
+#   http://parakeet.tail6060fb.ts.net:5092/v1   (clé d'API toujours exigée)
+apiVersion: v1
+kind: Service
+metadata:
+  name: parakeet-ts
+  namespace: ai
+  annotations:
+    tailscale.com/hostname: parakeet
+spec:
+  type: LoadBalancer
+  loadBalancerClass: tailscale
+  ports:
+    - port: 5092
+      targetPort: http
+      name: http
+  selector:
+    app: parakeet
