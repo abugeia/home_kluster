@@ -1,0 +1,18 @@
+# IP LAN fixe (pool MetalLB 10.0.0.100-110) : joignable par Hermes (VM 820),
+# Open WebUI et les postes du LAN. Toute requête hors /health exige la clé
+# (Authorization: Bearer <PARAKEET_API_KEY>, secret parakeet-api-key).
+apiVersion: v1
+kind: Service
+metadata:
+  name: parakeet
+  namespace: ai
+  annotations:
+    metallb.io/load-balancer-ip: 10.0.0.108
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 5092
+      targetPort: http
+      name: http
+  selector:
+    app: parakeet

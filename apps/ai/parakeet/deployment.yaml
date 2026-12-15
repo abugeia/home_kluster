@@ -1,0 +1,93 @@
+# Parakeet : STT (speech-to-text) sur CPU, API compatible OpenAI
+# (/v1/audio/transcriptions). Serveur achetronic/parakeet (Go + ONNX Runtime),
+# modèle NVIDIA Parakeet TDT 0.6B v3 (25 langues européennes), poids CC-BY-4.0.
+#
+# Pourquoi lui (banc du 2026-12-15 sur la VM ai-gaming, MLS fr + LibriSpeech
+# en, 15 extraits chacun) : variante fp32 = WER fr 3,91 %, en 2,71 %, meilleure
+# que Whisper large-v3-turbo sur GPU (4,53 / 3,05 %) et que les variantes int8
+# (achetronic int8 5,62 / 4,07 %, speaches rc.3 4,06 / 2,71 %), ~30x temps
+# réel. Il libère le GPU de la VM ai-gaming, où Whisper déchargeait Strata.
+#
+# RAM : le modèle est libéré après 10 min sans requête
+# (-model-unload-after-idle-duration) : ~50 Mo au repos, ~2,6 Go chargé, pic
+# ~3,9 Go pendant une transcription. Recharge en ~2,3 s à la requête suivante.
+# Le 1er chargement à froid (démarrage du pod) prend 1 à 4 min (lecture des
+# poids fp32 + optimisation du graphe ONNX).
+#
+# Pas de Sablier : service partagé (Open WebUI, Hermes, autres clients API),
+# appelé hors ingress ; la libération du modèle suffit à rendre la RAM.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parakeet
+  namespace: ai
+  labels:
+    app: parakeet
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: parakeet
+  template:
+    metadata:
+      labels:
+        app: parakeet
+    spec:
+      containers:
+        - name: parakeet
+          # Variante fp32 (la plus précise ; l'int8 dégrade aussi le décodeur).
+          # Tags upstream : <semver>-<int8|fp32|cuda>.
+          image: ghcr.io/achetronic/parakeet:0.12.0-fp32@sha256:e6772db7e4474ed9b45a0c9fca17c02abca57143716be01e81579a05c030c6c2
+          imagePullPolicy: IfNotPresent
+          args:
+            - -model-precision
+            - fp32
+            # 1 transcription à la fois : chaque worker garde son propre modèle
+            # (~2,6 Go en fp32). Suffisant pour quelques clients.
+            - -workers
+            - "1"
+            - -model-unload-after-idle-duration
+            - 10m
+          env:
+            - name: PARAKEET_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: parakeet-api-key
+                  key: api-key
+          ports:
+            - name: http
+              containerPort: 5092
+          # /health répond sans clé dès que le serveur écoute.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60 # 1er chargement fp32 : jusqu'à ~5 min
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
+          resources:
+            # Request basse : au repos (modèle libéré) le pod tient ~50 Mo.
+            # Limit au-dessus du pic mesuré (3,9 Go) pour ne pas OOM en charge.
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            # 4 cœurs sur les 10 du nœud : une transcription en prend 6+ sinon
+            # (pic mesuré 6,4 vCPU) et affamerait le reste du cluster.
+            limits:
+              cpu: "4"
+              memory: 5Gi
+          securityContext:
+            allowPrivilegeEscalation: false
