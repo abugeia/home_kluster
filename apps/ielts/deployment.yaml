@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ielts
+  namespace: ielts
+  labels:
+    app: ielts
+spec:
+  # Une seule instance : les téléphones connectés sont gardés en mémoire.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ielts
+  template:
+    metadata:
+      labels:
+        app: ielts
+    spec:
+      imagePullSecrets:
+        - name: harbor-cicd-secret
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      initContainers:
+        # NFS ignore souvent fsGroup : on donne la racine du volume à l'utilisateur de l'app.
+        - name: volume-owner
+          image: harbor.valab.top/prod/ielts:main
+          securityContext:
+            runAsNonRoot: false
+            runAsUser: 0
+          command: ["sh", "-c", "mkdir -p /data/audio && chown 1000:1000 /data /data/audio"]
+          volumeMounts:
+            - name: audio
+              mountPath: /data
+      containers:
+        - name: app
+          image: harbor.valab.top/prod/ielts:main
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: PUBLIC_URL
+              value: "https://ielts.valab.top"
+            - name: DB_HOST
+              value: "10.0.0.12"
+            - name: DB_NAME
+              value: "ielts_db"
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: ielts-pg-secret # créé par Ansible (infra_proxmox, rôle k3s)
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ielts-pg-secret
+                  key: password
+            - name: STT_URL
+              value: "http://parakeet.ai.svc.cluster.local:5092/v1"
+            - name: LLM_URL
+              value: "http://10.0.0.15:8080/v1"
+            - name: LLM_MODEL
+              value: "qwen4-35b"
+          envFrom:
+            # SESSION_SECRET, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET, STT_API_KEY (sealed-secret)
+            - secretRef:
+                name: ielts-secrets
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 60
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: audio
+              mountPath: /data
+          resources:
+            requests:
+              cpu: "20m"
+              memory: "128Mi"
+            limits:
+              memory: "512Mi"
+      volumes:
+        - name: audio
+          persistentVolumeClaim:
+            claimName: ielts-audio
