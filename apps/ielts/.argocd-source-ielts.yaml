@@ -1,3 +1,3 @@
 kustomize:
   images:
-  - harbor.valab.top/prod/ielts:main@sha256:1cede1fb4a47575c66139337f20c64b87f3a4ee8f14e8f886099d32315dd2c5b
+  - harbor.valab.top/prod/ielts:main@sha256:da7645c336bfb71da1b885b7fc910edb161c6aa46372d89dc379d0b709db23a6
