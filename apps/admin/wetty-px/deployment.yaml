@@ -31,10 +31,16 @@ spec:
             - "--allowed-origin"
             - "https://px.valab.top"
             - "--command"
-            - "ssh -o StrictHostKeyChecking=no -p 22 root@10.0.0.10"
+            # Clé dédiée px@wetty (secret wetty-px-ssh-key), autorisée sur le
+            # seul compte root de Proxmox : plus de mot de passe root à saisir.
+            - "ssh -o StrictHostKeyChecking=no -i /mnt/ssh/key -p 22 root@10.0.0.10"
           ports:
             - containerPort: 3000
               name: http
+          volumeMounts:
+            - name: ssh-key
+              mountPath: "/mnt/ssh"
+              readOnly: true
           resources:
             requests:
               cpu: "10m"
@@ -42,3 +48,9 @@ spec:
             limits:
               cpu: "200m"
               memory: "128Mi"
+      volumes:
+        - name: ssh-key
+          secret:
+            secretName: wetty-px-ssh-key
+            defaultMode: 0400
+            optional: false
