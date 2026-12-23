@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ielts-audio
+  namespace: ielts
+spec:
+  accessModes:
+    - ReadWriteOnce
+  # Miroir ZFS avec snapshots quotidiens (7 jours) : un enregistrement supprimé y survit autant.
+  storageClassName: nfs-csi-hdd
+  resources:
+    requests:
+      # Opus 32 kbit/s : environ 3,5 Mo par test complet.
+      storage: 10Gi

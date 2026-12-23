@@ -1,0 +1,32 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ielts
+  namespace: ielts
+  annotations:
+    # Sans tinyauth : l'app se connecte elle-même à Pocket ID (OIDC).
+    cert-manager.io/cluster-issuer: letsencrypt
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/pod-selector: "app=ielts"
+    gethomepage.dev/name: "IELTS Speaking"
+    gethomepage.dev/description: "Entraînement à l'oral de l'IELTS"
+    gethomepage.dev/group: "Tools"
+    gethomepage.dev/icon: "mdi-microphone-message"
+    gethomepage.dev/href: "https://ielts.valab.top"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - ielts.valab.top
+      secretName: ielts-tls
+  rules:
+    - host: ielts.valab.top
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ielts
+                port:
+                  number: 80
