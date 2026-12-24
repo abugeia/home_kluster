@@ -23,7 +23,7 @@ spec:
             value: "1" # Fix potential DNS resolution issues with external domains (avoiding search domain overhead)
       initContainers:
         - name: fix-permissions
-          image: busybox@sha256:2d0d9169fc0a3269ef05f24de738404f8dea709fa115a63d6c24190d6a452082
+          image: busybox@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
           command: ["sh", "-c", "chown -R 0:0 /config"]
           volumeMounts:
             - name: config
@@ -32,7 +32,7 @@ spec:
         - name: syncthing
           # Tag LinuxServer épinglé : app version + build -ls, suivi par Renovate
           # (versioning regex dédié). Retard constaté avant pin : 9 mois.
-          image: lscr.io/linuxserver/syncthing:v2.2.0-ls240@sha256:5909827c8830dea5fd0b6c7fbed9139861bc9618516e12d7c8270a2c597fdb86
+          image: lscr.io/linuxserver/syncthing:v2.2.0-ls241@sha256:f48292008d25ac2322d009866166d26ef0fcd3ae9a469ddb6c3b19f9bedd51dc
           imagePullPolicy: IfNotPresent
           env:
             # PUID/PGID=0 : Syncthing tourne en root pour pouvoir écrire sur le NFS
