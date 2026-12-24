@@ -40,14 +40,14 @@ spec:
     spec:
       initContainers:
         - name: fix-permissions
-          image: busybox:1.38.0@sha256:2d0d9169fc0a3269ef05f24de738404f8dea709fa115a63d6c24190d6a452082
+          image: busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
           imagePullPolicy: IfNotPresent
           command: ["sh", "-c", "chown -R 1000:1000 /config"]
           volumeMounts:
             - name: config
               mountPath: /config
         - name: cleanup-chrome-locks
-          image: busybox:1.38.0@sha256:2d0d9169fc0a3269ef05f24de738404f8dea709fa115a63d6c24190d6a452082
+          image: busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -63,7 +63,7 @@ spec:
           # Wayland d'ubuntu-kde (kwin sans GPU, crash startwm à la reconnexion),
           # avec chromium. On fige la saveur + le digest courant pour
           # l'immutabilité ; Renovate suit les mises à jour de digest.
-          image: lscr.io/linuxserver/webtop:debian-xfce@sha256:7ee558c8882ad347a1ad35ed7bff0a1e16713fc1d385916933ecf82bb91410a0
+          image: lscr.io/linuxserver/webtop:debian-xfce@sha256:d4b36ba29240d24191821d9a45adb44dbed7a6130df3c7a599b38c729adb07a5
           imagePullPolicy: IfNotPresent
           tty: true
           stdin: true

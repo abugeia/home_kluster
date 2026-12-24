@@ -28,7 +28,7 @@ spec:
           # (nos Ingress routent tout `/`, rien à changer) ; config.json et
           # data.json de la v2.10 relus tels quels, appairage Sunshine conservé.
           # Retour possible en v2.10.0 en changeant seulement le tag.
-          image: mrcreativ3001/moonlight-web-stream:v3.0.2@sha256:773cc954a2eb0129dbb98dece5dfc62e39cc064db5419e3e967f612a74fe4756
+          image: mrcreativ3001/moonlight-web-stream:v3.1.1@sha256:b9400a241302d0aed6666213ac6f3a5ea4b8a47ddaf8b5001842c9b8e201a2c8
           imagePullPolicy: IfNotPresent
           env:
             - name: TZ
