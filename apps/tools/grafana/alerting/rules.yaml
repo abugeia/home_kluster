@@ -36,7 +36,9 @@ groups:
             - 36
     noDataState: Alerting
     execErrState: Error
-    for: 0s
+    # 10m = deux évaluations : au boot, Grafana évalue avant le premier relevé
+    # de la métrique (NoData) et alertait à tort.
+    for: 10m
     annotations:
       summary: Dernier dump Postgres réussi il y a {{ printf "%.0f" (index .Values "A").Value }} h (pve1, /tank_data/backup/postgres).
     labels:
